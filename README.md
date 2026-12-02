@@ -1,164 +1,209 @@
-<!-- academy:title -->
-# Modern Data Engineering
+# Qafila margin mart
 
-هندسة البيانات الحديثة
+> One gross-margin mart that answers finance's five monthly questions for Qafila Trading, built from the order,
+> shipment and ERP price extracts, the supplier price API and the supplier change feed, and gated so that a broken
+> supplier feed cannot change it.
 
-AI Engineering Track · SDAIA Academy · AE-306 · Level 300
+[Modern Data Engineering - SDAIA Academy](https://github.com/sdaiaacademy/data-engineering/) · capstone of AE-306
 
-Build one batch pipeline from raw extracts to a tested, governed open table that two engines read
+**Author:** Badr Mohammed Asiri
+**Engine and tools:** DuckDB (one file, no server, the same SQL as the labs), PyIceberg (the open table),
+`contract_gate.py` with the ODCS contract (the gate), plain Python for the steps. I chose plain functions over
+Dagster/SQLMesh for the capstone so that the whole run fits in one file the assessor can read top to bottom; the
+partitioned backfill, the retry policy and the blocking gate are implemented directly in `pipeline.py`.
 
-Participants build one batch pipeline end to end for Qafila, the fictional trading company of the Academy's data engineering course, whose margin report nobody trusts. They query raw extracts with analytical SQL, ingest an API and a database change feed incrementally, clean with dataframes, model a star schema with a slowly changing supplier dimension, write tested transformations and a data contract, orchestrate them, and land the result in an open table format that a second engine reads. Day four adds distributed processing, streaming and governance.
+## How to run
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+```bash
+git clone <this repository> && cd <it>/labs
+uv sync
+uv run python capstone/pipeline.py                      # fixed batch: the mart is refreshed
+uv run python capstone/pipeline.py                      # second run: the API adds nothing
+uv run python capstone/pipeline.py --batch broken       # broken batch: the refresh is blocked
+uv run python capstone/pipeline.py --backfill 2026-10   # after the fix: October only is rebuilt
+```
 
-**Course page:** https://sdaiaacademy.github.io/ae-306/
-<!-- /academy:title -->
+It runs from a clean clone with no keys and no downloads beyond the packages (and DuckDB's `iceberg` extension,
+optional: without it the second engine is Polars). Each run writes `labs/artifacts/capstone/run_report.json`; the
+reports and logs of the four runs above, from a clean start, are committed in
+[`labs/capstone/evidence/`](labs/capstone/evidence/).
 
-## Outcomes
+## Results of the last run
 
-| | Outcomes | Level | Evidence |
-|---|---|---|---|
-| LO1 | Analyse raw transactional extracts with analytical SQL, including window functions and incremental predicates, given three months of synthetic orders, shipments and prices in columnar files | Applied | queries that reproduce the reference monthly margin and a note on two defects found |
-| LO2 | Implement incremental ingestion from an API and a change feed, keeping supplier history as a slowly changing dimension, given a paginated API and a feed with updates and deletes | Applied | loads that add no duplicates on re-run and correct validity ranges |
-| LO3 | Design a dimensional model at a stated grain and build it as tested, version-controlled transformations, given the finance team's five margin questions | Performance | a star schema, passing tests and a rebuild that skips unchanged models |
-| LO4 | Build an orchestrated pipeline with a data contract, quality gates, retries and backfills that fails safely when an upstream feed breaks, given a supplier feed that changes its schema without notice | Performance | a run log showing the violation caught, the mart left unrefreshed and a backfill after the fix |
-| LO5 | Configure an open table format with partitioning, schema evolution and time travel, and read it from a second engine, given the margin mart and one schema change | Applied | identical results from two engines and a query against an earlier snapshot |
-| LO6 | Classify every field under the national classification levels and apply minimisation, masking and access rules, given the customer and supplier tables | Applied | a classification register and a masked view that passes access tests |
+All numbers below come from [`run_report_fixed.json`](labs/capstone/evidence/run_report_fixed.json) unless stated.
 
-<!-- academy:units -->
-## Units
-
-| Unit | Title | Sessions | Slides |
-|---|---|---|---|
-| Day 1 | Store and query | Platform shapes; Analytical SQL on a single node; Window functions; Columnar files and partitioning | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Ingest and clean | Ingesting from APIs; Declarative ingestion pipelines; Change data capture, merge and history; Cleaning with dataframes | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Model and test | Dimensional modelling; Transformations as code; Data quality tests and contracts; Orchestration | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Scale and production | Open table formats; Distributed processing when measured; Streaming fundamentals; Governance with PDPL and NDMO | [`slides/day4.html`](slides/day4.html) |
-| Capstone | Capstone: the margin mart and its defence |  | [`slides/day5.html`](slides/day5.html) |
-<!-- /academy:units -->
-
-## Case study
-
-**Qafila Trading** is a fictional importer and wholesaler of food and household goods in Jeddah, Riyadh and Dammam. It sells to 240 shops, restaurants and hotels and buys from 18 suppliers in five countries. Its finance controller does not trust the monthly margin report, and the course rebuilds it as one pipeline.
-
-The sources are synthetic and generated with a fixed seed (`labs/qafila_data.py`): three months of order extracts, a paginated supplier price API, a supplier change feed and a shipment event stream. They are planted with the problems the labs find: cancelled orders still counted, lines re-sent by the order system, freight joined at the wrong grain, a supplier batch that breaks its contract, and a deleted customer who survives in history.
-
-<!-- academy:labs -->
-## Labs
-
-Every lab is a notebook in `labs/`. Open it in Google Colab from the course page, or run it locally with `uv`. Exercises raise `NotImplementedError` until they are done; the reference versions are in `labs/solutions/`.
-
-| | Session | Lab | File |
-|---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Ten workloads, three layers | [`D1_1_platform_shapes.ipynb`](labs/D1_1_platform_shapes.ipynb) |
-| 1.2 | Day 1 · Session 2 | Reproduce the monthly margin | [`D1_2_margin_sql.ipynb`](labs/D1_2_margin_sql.ipynb) |
-| 1.3 | Day 1 · Session 3 | Running margin, price changes, first and last orders | [`D1_3_windows.ipynb`](labs/D1_3_windows.ipynb) |
-| 1.4 | Day 1 · Session 4 | Partitioned columnar files, measured | [`D1_4_columnar.ipynb`](labs/D1_4_columnar.ipynb) |
-| 2.1 | Day 2 · Session 1 | An incremental, idempotent API load | [`D2_1_api_ingestion.ipynb`](labs/D2_1_api_ingestion.ipynb) |
-| 2.2 | Day 2 · Session 2 | The supplier load with dlt | [`D2_2_dlt_pipeline.ipynb`](labs/D2_2_dlt_pipeline.ipynb) |
-| 2.3 | Day 2 · Session 3 | Supplier changes and their history | [`D2_3_cdc_scd.ipynb`](labs/D2_3_cdc_scd.ipynb) |
-| 2.4 | Day 2 · Session 4 | Currencies, units and Arabic names | [`D2_4_cleaning.ipynb`](labs/D2_4_cleaning.ipynb) |
-| 3.1 | Day 3 · Session 1 | The margin star schema | [`D3_1_star_schema.ipynb`](labs/D3_1_star_schema.ipynb) |
-| 3.2 | Day 3 · Session 2 | Models, environments and a state-aware rebuild | [`D3_2_transformations.ipynb`](labs/D3_2_transformations.ipynb) |
-| 3.3 | Day 3 · Session 3 | A contract that holds | [`D3_3_contracts.ipynb`](labs/D3_3_contracts.ipynb) |
-| 3.4 | Day 3 · Session 4 | Assets, a failure, a retry and a backfill | [`D3_4_orchestration.ipynb`](labs/D3_4_orchestration.ipynb) |
-| 4.1 | Day 4 · Session 1 | The mart as an Iceberg table | [`D4_1_table_format.ipynb`](labs/D4_1_table_format.ipynb) |
-| 4.2 | Day 4 · Session 2 | One node or a local cluster | [`D4_2_distributed.ipynb`](labs/D4_2_distributed.ipynb) |
-| 4.3 | Day 4 · Session 3 | Shipment events with a watermark | [`D4_3_streaming.ipynb`](labs/D4_3_streaming.ipynb) |
-| 4.4 | Day 4 · Session 4 | Classification, masking and access tests | [`D4_4_governance.ipynb`](labs/D4_4_governance.ipynb) |
-<!-- /academy:labs -->
-
-Every lab starts from a supplied reference state (`Q.reference(...)` and `labs/data/`), so none depends on an earlier one. No lab needs a model, an API key, Docker or a cloud account: everything runs on a laptop CPU or on Google Colab. Set `DE_QUICK=1` for a smaller data set in class. See [`labs/README.md`](labs/README.md).
-
-## Capstone
-
-The margin mart from raw sources to an Apache Iceberg table, built on the Qafila capstone starter in [`labs/capstone/`](labs/capstone/README.md): incremental ingestion of the supplier API and the change feed with supplier history, a star schema at order-line grain, tested transformations and a data contract, an orchestrated run that blocks on a broken feed and backfills after the fix, and classification and masking of customer and supplier fields.
-
-**Submission:** a public GitHub repository link. The assessor re-runs the pipeline from a clean checkout. The README reports row counts, test results and run times, and the commit history and run logs are in the repository. An eight-minute defence follows: one modelling decision, and one transformation the assessor selects.
-
-| Criterion | Points |
+| Table | Rows |
 |---|---|
-| Correctness of the mart | 25 |
-| Ingestion and history | 20 |
-| Tests and contract | 20 |
-| Orchestration and recovery | 15 |
-| Table format and governance | 10 |
-| Reproducibility | 10 |
+| `mart.fct_order_line` (fact, one row per line of a confirmed order) | 17,665 |
+| `mart.dim_customer` (239 customers + the unknown member) | 240 |
+| `mart.dim_product` | 58 |
+| `mart.dim_supplier` (type 2: versions of 20 suppliers) | 52 |
+| `mart.margin_by_month` (partitioned by month) | 3 |
+| `raw.supplier_prices` (127 versions from the API + 37 from the November batch) | 164 |
 
-## Assessment
+| Run | Tests | Evidence |
+|---|---|---|
+| fixed batch | 31 of 31 pass | [log](labs/capstone/evidence/run_fixed.log), [report](labs/capstone/evidence/run_report_fixed.json) |
+| second run | 31 of 31 pass, API inserted 0 | [log](labs/capstone/evidence/run_rerun.log), [report](labs/capstone/evidence/run_report_rerun.json) |
+| broken batch | 6 of 6 pass, mart not refreshed | [log](labs/capstone/evidence/run_broken.log), [report](labs/capstone/evidence/run_report_broken.json) |
+| backfill 2026-10 | 32 of 32 pass | [log](labs/capstone/evidence/run_backfill.log), [report](labs/capstone/evidence/run_report_backfill.json) |
 
-| Part | Share |
+| Step | Seconds |
 |---|---|
-| Supervised entry and exit checks of SQL and modelling, without AI assistance | 20% |
-| Capstone repository, on the six-criterion rubric above | 60% |
-| Live defence of one modelling decision | 20% |
+| land_raw | 0.30 |
+| ingest_supplier_api | 2.57 |
+| ingest_supplier_changes | 0.12 |
+| contract_gate | 0.07 |
+| build_models | 0.21 |
+| run_tests | 0.11 |
+| write_iceberg | 1.47 |
+| govern | 0.27 |
+| **total** | **5.11** |
 
-Passing needs 70% overall and at least 60% on the capstone rubric. The assessor re-runs the pipeline from a clean checkout, compares its row counts with the README, and inspects the commit history and the run logs; in the defence the participant explains one transformation the assessor selects. The certificate is a completion certificate with assessed work. The supervised checks are not in this repository.
+**Finance's five questions** (`data/reference/finance_answers.json`), compared group by group:
 
-**AI policy.** AI-off in the supervised checks and in Lab 1.2. AI-tutor in the other labs: an assistant may hint, but it does not write models or tests. AI-full in the capstone, where any transformation an agent wrote must pass the participant's own tests and be explained in the defence.
+| Question | Groups | Found | Largest difference (SAR) |
+|---|---|---|---|
+| q1 monthly revenue, cost, margin | 3 | 3 | 0.09 |
+| q2 by customer type and city | 13 | 13 | 0.03 |
+| q3 by supplier country at order time | 5 | 5 | 0.10 |
+| q4 by category and month | 18 | 18 | 0.07 |
+| q5 by city after freight | 4 | 4 | 0.04 |
 
-**Responsible use.** Customer contact fields and supplier contract prices are classified under the national classification levels before loading. Participants drop the fields the margin report does not need, mask the rest for the analyst role and record each decision in a register. They also trace where a deleted customer survives in history tables and table snapshots, and how expiry removes it. A failed quality check blocks publication instead of reaching the finance team.
+| Month | Revenue | Cost | Margin | Margin % | Freight |
+|---|---|---|---|---|---|
+| 2026-08 | 22,305,917.51 | 16,892,789.78 | 5,413,127.73 | 24.27 | 265,213.13 |
+| 2026-09 | 20,910,742.90 | 16,102,804.45 | 4,807,938.45 | 22.99 | 244,804.42 |
+| 2026-10 | 22,283,875.06 | 17,298,167.12 | 4,985,707.94 | 22.37 | 262,557.70 |
 
-## Prerequisites
+## Model
 
-- FN-102 Command Line, Git and Reproducible Projects
-- FN-104 SQL and Data Wrangling
-- Writes SQL joins, grouping and simple window functions
-- Filters and joins tables with a Python dataframe library
-- Commits with Git from a shell
-- A laptop with [uv](https://docs.astral.sh/uv/), or Google Colab. Run `labs/00_setup_check.ipynb` before Day 1.
+- **Grain of the fact:** one row per line of a confirmed order (`order_id`, `line_no`). Finance's questions group by
+  customer, product category, supplier and month; all four are attributes of a line, so the line is the coarsest
+  grain that answers all five. An order-level fact could not answer q4 (an order mixes categories) or q3 (an order
+  mixes suppliers). Cancelled orders are excluded, and the extract's re-sent lines are kept once
+  (`stg_order_lines`).
+- **Dimensions:** `dim_supplier` is type 2 (a key per version, `supplier_id@valid_from`) because q3 asks for the
+  supplier's country **when the order was created**: S-07 moved from AE to SA on 1 September, so its August
+  orders must stay AE. `dim_customer` and `dim_product` are type 1. `dim_customer` has an **unknown member**:
+  customer C-1187 was erased, and its 13 orders (48 lines) point to `Unknown` instead of disappearing from the totals.
+- **Freight:** charged per shipment (one per order). Joined straight to the lines it would count
+  3,036,762 SAR instead of the 772,575.25 billed (3.9 times). Each line gets
+  `shipment freight × line revenue / order revenue`; the test `freight_counted_once` checks that the allocated total
+  equals the billed total (772,575.25 = 772,575.25).
+- **Cost:** each line joins the ERP price whose `[valid_from, valid_to]` contains the order date, not today's price;
+  `fact_cost_found` checks that no line is left without a cost.
 
-<!-- academy:tools -->
-## Tools
+## Ingestion and history
 
-Each line is a capability; the examples are interchangeable.
+- **API:** `get_with_retry` follows every page with the opaque cursor, waits `Retry-After` on a 429 and retries a
+  503 or a dropped connection up to three times with backoff (the simulated API answers 503 to its first two
+  requests: the run report shows `retries: 2`). The key is `(price_id, updated_at)` (`INSERT OR IGNORE` on a primary
+  key), and the cursor (the highest `updated_at` loaded) is stored in `raw._load_state` in the **same transaction**
+  as the rows. First run: 127 versions; immediate re-run in the same step: 0; next run of the pipeline: 0
+  ([rerun report](labs/capstone/evidence/run_report_rerun.json)).
+- **Change feed:** 38 events, 3 redelivered after a connector restart. Events are deduplicated on `lsn` and applied
+  in **log order**, never arrival order. The current table is a `MERGE` (delete on `d`, update when matched, insert
+  when not matched and not a delete) and reconciles row for row with the source's 31 October table
+  (`EXCEPT` both ways = 0). The history keeps every version: `valid_to = lead(valid_from) over (supplier order by lsn)`,
+  and a delete closes the last version (S-12). 52 versions, 19 current, 0 overlapping ranges.
 
-- **Single-node analytical engine and dataframes:** DuckDB, Polars
-- **Ingestion:** dlt, plain Python with stored load state
-- **Transformation framework with tests:** SQLMesh, dbt, plain SQL files with Pandera checks
-- **Data contract specification:** Open Data Contract Standard, contract checks compiled to SQL tests
-- **Orchestrator:** Dagster, Apache Airflow
-- **Open table format and catalogue:** Apache Iceberg with a REST catalogue, Delta Lake, DuckLake
-- **Distributed engine:** Apache Spark, Trino
-- **Event streaming and lineage:** Apache Kafka, Apache Flink, OpenLineage
-<!-- /academy:tools -->
+## Contract and tests
 
-The labs use DuckDB and Polars, dlt and plain Python, SQLMesh, the Open Data Contract Standard compiled to SQL checks, Dagster, Apache Iceberg through PyIceberg, and Dask in local mode in place of Spark or Trino, which would need Java or a cluster. A file-backed event log stands in for a Kafka broker.
+- **Contract:** `labs/contracts/supplier_prices.odcs.yaml` (ODCS v3.1.0), owner `ammar.basri` (procurement). 15 checks:
+  one per required column and one per quality rule (unique price versions, non-empty batch, known product, positive
+  cost, accepted currency and unit). A batch that fails any check is not inserted and nothing downstream runs.
+- **Tests on the mart** (`run_tests`), and why each exists:
 
-<!-- academy:sources -->
-## Sources
+| Test | Why |
+|---|---|
+| `fact_grain_unique`, `fact_one_row_per_confirmed_line` | the re-sent lines and the cancelled orders of the old report |
+| `dim_*_key_unique` | a duplicated dimension key multiplies every fact that joins it |
+| `fact_customer_found`, `fact_product_found`, `fact_supplier_version_found` | an inner join silently drops lines whose key is missing |
+| `fact_cost_found` | a line outside every price range would have no cost |
+| `freight_counted_once` | the fan-out of the old report |
+| `finance_q1` … `finance_q5` | the mart must equal finance's key within one riyal, group by group |
+| `monthly_mart_equals_fact` | the partitioned mart must not drift from the fact |
+| `api_rerun_adds_nothing`, `supplier_history_no_overlap`, `suppliers_reconcile_with_source` | ingestion is idempotent and history is consistent |
 
-### National references
+## Orchestration and recovery
 
-- [SDAIA: Data Classification Policy](https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf)
-- [SDAIA: Personal Data Protection Law](https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf)
+From [`run_broken.log`](labs/capstone/evidence/run_broken.log):
 
-### Modelling, change and contracts
+```
+contract on batch_2026-11-01.jsonl: 13 of 15 checks passed, failed: ['cost_present', 'cost_positive_number']
+contract failed: ['cost_present', 'cost_positive_number'] - the mart is not refreshed
+PASS broken_batch_blocked
+PASS mart_unchanged_after_block
+```
 
-- [Kimball Group: Type 2, add new row](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/)
-- [Debezium: PostgreSQL connector, change event structure](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)
-- [Bitol: Open Data Contract Standard (ODCS)](https://bitol-io.github.io/open-data-contract-standard/latest/)
-- [Bitol: ODCS data quality](https://bitol-io.github.io/open-data-contract-standard/latest/data-quality/)
-- [Danilo Sato: Parallel Change (martinfowler.com)](https://martinfowler.com/bliki/ParallelChange.html)
+The producer renamed `cost` to `unit_cost` and sent one negative cost. `cost_present` caught the rename; the
+positive-cost rule could not even run (`Referenced column "cost" not found`), so one failure hid the other. Models,
+tests, Iceberg and governance did not run; `mart.margin_by_month` before and after the run is identical (same
+margins, same `built_by` run id). Retries are only for transport errors (503, 429, connection); a failed contract is
+never retried, because a second try reads the same broken batch.
 
-### Files and table formats
+**Backfill** ([`run_backfill.log`](labs/capstone/evidence/run_backfill.log)): `--backfill 2026-10` rebuilds the fact
+but only October's partition of `mart.margin_by_month` (delete the month, insert it again, stamp the run id).
+After the run, October's `built_by` is the backfill's run id; August and September keep the previous run's id.
 
-- [Apache Parquet: file format](https://parquet.apache.org/docs/file-format/)
-- [Apache Iceberg: table specification](https://iceberg.apache.org/spec/)
-- [PyIceberg documentation](https://py.iceberg.apache.org/)
+## Table format
 
-### Tools used in the labs
+- `mart.margin_lines` in a SQLite-backed Iceberg catalog under `labs/artifacts/capstone/iceberg`, partitioned by
+  `month(order_date)`: 3 data files, one per month.
+- **Schema change:** snapshot 1 holds August and September without `freight`; `freight` is then added with
+  `update_schema()` (metadata only, no file rewritten) and October appended as snapshot 2.
+- **Second engine:** DuckDB's `iceberg_scan` when its extension can be installed, otherwise Polars `scan_iceberg`
+  (the committed run used Polars: the build machine had no access to DuckDB's extension server). Both engines return
+  the same monthly margin (`iceberg_two_engines_agree`).
+- **Earlier snapshot:** reading snapshot 1 returns August and September only (`iceberg_earlier_snapshot_has_no_october`).
 
-- [DuckDB documentation](https://duckdb.org/docs/)
-- [Polars documentation](https://docs.pola.rs/)
-- [dlt documentation](https://dlthub.com/docs/intro)
-- [SQLMesh documentation](https://sqlmesh.readthedocs.io/en/stable/)
-- [Dagster documentation](https://docs.dagster.io/)
-- [Dask documentation](https://docs.dask.org/en/stable/)
-<!-- /academy:sources -->
+## Governance
 
-### National references
+My own register: [`labs/capstone/classification_register.csv`](labs/capstone/classification_register.csv),
+20 fields under the four national levels.
 
-- Personal Data Protection Law: https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf
-- Data Classification Policy: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf
-- NDMO Data Management and Personal Data Protection Standards: published by the National Data Management Office at https://sdaia.gov.sa/
+| Field | Level | Personal? | Why | Analyst sees |
+|---|---|---|---|---|
+| customers.contact_name | Restricted | yes | identifies a person | initials only |
+| customers.mobile | Restricted | yes | a person's phone | `+966*******NN` |
+| customers.email | Restricted | yes | a person's e-mail | `***@domain` |
+| customers.cr_number, credit_limit_sar | Restricted | no | credit file and financial standing | dropped |
+| customers.name, customer_type, city | Public | no | shop sign, category, city | yes |
+| suppliers.contact_name | Restricted | yes | a person at the supplier | initials only |
+| suppliers.contact_email | Restricted | no | 7 suppliers use numbered `accountsN@` boxes that may reach one person | `***@domain` |
+| suppliers.iban, contract_ref, payment_terms_days | Restricted | no | payment fraud, confidential contract terms | dropped |
+| suppliers.name_en, name_ar, country, currency | Public | no | public company facts | yes |
+
+- **Minimisation:** the analyst's mart uses `dim_customer_min` (`customer_id`, `customer_type`, `city`): nothing else
+  about the customer is needed by the five questions.
+- **Masking:** the analyst gets her **own database file** (`analyst.duckdb`, opened read-only) with masked
+  `customers` and `suppliers` and the minimised `margin_lines`; the raw tables are not in it.
+- **Access tests:** the raw customer table cannot be read; no full mobile number, no full e-mail and no IBAN
+  appears in any value; and the analyst can still answer margin by city (equal to finance's q5).
+  The supplier e-mail test failed on the first build (`accounts7@…` addresses), which is why `contact_email` is
+  Restricted and masked in the register above.
+
+## Evidence
+
+- Run reports and logs, from a clean start, in order: [`labs/capstone/evidence/`](labs/capstone/evidence/).
+- The commit history of this repository.
+- The transcript of the AI assistant used (see below).
+
+## AI assistance
+
+AI-full, as the capstone allows. I used Claude (Anthropic) to turn my lab solutions (2.1, 2.3, 3.1, 3.3, 3.4,
+4.1, 4.4) into the steps of `pipeline.py` and to draft this README. Every number here comes from a committed run
+report, every step is covered by the tests above, and I can explain each transformation. The transcript is kept with
+the evidence.
+
+## Limitations
+
+- The cost side reads the ERP price list (`raw.prices`), which Lab 2.4 showed equals the cleaned supplier API within
+  one halala; the November batch is gated and stored but no November orders exist yet to cost with it.
+- Plain functions instead of Dagster assets and SQLMesh models: production would run the same steps as Dagster
+  assets on a schedule, with SQLMesh's state-aware rebuilds, and alert the contract's owner on a failed gate.
+- The Iceberg table is rebuilt on each run in a local SQLite catalog; production would use a shared catalog
+  (REST, Glue, Polaris) and expire old snapshots, which also completes the erasure of C-1187's old contact data.
+- DuckDB has no users or grants: roles are separate database files. A warehouse with real grants would enforce the
+  same rules with roles and masking policies.

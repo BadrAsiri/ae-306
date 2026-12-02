@@ -1,0 +1,380 @@
+{
+ "run_id": "3895f460",
+ "started_at": "2026-12-01T19:14:57+00:00",
+ "steps": [
+  {
+   "step": "land_raw",
+   "status": "done",
+   "seconds": 0.28
+  },
+  {
+   "step": "ingest_supplier_api",
+   "status": "done",
+   "seconds": 1.39
+  },
+  {
+   "step": "ingest_supplier_changes",
+   "status": "done",
+   "seconds": 0.12
+  },
+  {
+   "step": "contract_gate",
+   "status": "done",
+   "seconds": 0.04
+  },
+  {
+   "step": "build_models",
+   "status": "done",
+   "seconds": 0.17
+  },
+  {
+   "step": "backfill",
+   "status": "done",
+   "seconds": 0.34
+  },
+  {
+   "step": "run_tests",
+   "status": "done",
+   "seconds": 0.08
+  },
+  {
+   "step": "write_iceberg",
+   "status": "done",
+   "seconds": 1.43
+  },
+  {
+   "step": "govern",
+   "status": "done",
+   "seconds": 0.3
+  }
+ ],
+ "row_counts": {
+  "mart.dim_customer": 240,
+  "mart.dim_customer_min": 240,
+  "mart.dim_product": 58,
+  "mart.dim_supplier": 52,
+  "mart.fct_order_line": 17665,
+  "mart.margin_by_month": 3,
+  "mart.margin_monthly": 3,
+  "raw._load_state": 1,
+  "raw._supplier_latest": 18,
+  "raw.customers": 239,
+  "raw.order_lines": 18630,
+  "raw.orders": 5257,
+  "raw.prices": 102,
+  "raw.products": 58,
+  "raw.shipments": 5050,
+  "raw.supplier_batch": 37,
+  "raw.supplier_changes": 38,
+  "raw.supplier_events": 35,
+  "raw.supplier_history": 52,
+  "raw.supplier_prices": 164,
+  "raw.supplier_snapshot": 18,
+  "raw.suppliers": 19,
+  "stg.customers": 239,
+  "stg.order_lines": 18403,
+  "stg.orders": 5257,
+  "stg.prices": 102,
+  "stg.products": 58,
+  "stg.shipments": 5050
+ },
+ "tests": {
+  "api_rerun_adds_nothing": true,
+  "suppliers_reconcile_with_source": true,
+  "supplier_history_no_overlap": true,
+  "supplier_history_one_current_per_supplier": true,
+  "backfill_rebuilt_one_month_only": true,
+  "fact_grain_unique": true,
+  "fact_one_row_per_confirmed_line": true,
+  "dim_customer_key_unique": true,
+  "dim_product_key_unique": true,
+  "dim_supplier_key_unique": true,
+  "fact_customer_found": true,
+  "fact_product_found": true,
+  "fact_supplier_version_found": true,
+  "fact_cost_found": true,
+  "freight_counted_once": true,
+  "finance_q1_monthly": true,
+  "finance_q2_type_city": true,
+  "finance_q3_country_at_order": true,
+  "finance_q4_category_month": true,
+  "finance_q5_city_after_freight": true,
+  "monthly_mart_equals_fact": true,
+  "iceberg_rows_equal_fact": true,
+  "iceberg_two_engines_agree": true,
+  "iceberg_earlier_snapshot_has_no_october": true,
+  "register_covers_every_field": true,
+  "register_levels_are_national": true,
+  "register_no_personal_field_public": true,
+  "analyst_cannot_read_raw_customers": true,
+  "analyst_sees_no_full_mobile": true,
+  "analyst_sees_no_iban": true,
+  "analyst_sees_no_full_email": true,
+  "analyst_can_still_answer_margin_by_city": true
+ },
+ "mode": {
+  "batch": "fixed",
+  "backfill": "2026-10"
+ },
+ "api": {
+  "retries": 2,
+  "throttled": 1,
+  "inserted": 0,
+  "inserted_on_rerun": 0,
+  "requests": 5
+ },
+ "supplier_feed": {
+  "events": 38,
+  "redelivered": 3,
+  "versions": 52,
+  "current": 19
+ },
+ "contract": {
+  "batch": "batch_2026-11-01_fixed.jsonl",
+  "rows": 37,
+  "checks": 15,
+  "failed": [],
+  "results": [
+   {
+    "id": "price_versions_unique",
+    "value": 0,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "batch_not_empty",
+    "value": 37,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "price_id_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "price_id_not_null",
+    "value": 0,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "product_id_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "product_known",
+    "value": 0,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "supplier_name_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "cost_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "cost_positive_number",
+    "value": 0,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "currency_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "currency_accepted",
+    "value": 0,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "unit_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "unit_accepted",
+    "value": 0,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "valid_from_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   },
+   {
+    "id": "updated_at_present",
+    "value": true,
+    "passed": true,
+    "error": null
+   }
+  ]
+ },
+ "contract_failed_checks": [],
+ "backfill": {
+  "month": "2026-10",
+  "before": {
+   "2026-08": {
+    "margin": 5413127.73,
+    "built_by": "2b70e6f6"
+   },
+   "2026-09": {
+    "margin": 4807938.45,
+    "built_by": "2b70e6f6"
+   },
+   "2026-10": {
+    "margin": 4985707.94,
+    "built_by": "2b70e6f6"
+   }
+  },
+  "after": {
+   "2026-08": {
+    "margin": 5413127.73,
+    "built_by": "2b70e6f6"
+   },
+   "2026-09": {
+    "margin": 4807938.45,
+    "built_by": "2b70e6f6"
+   },
+   "2026-10": {
+    "margin": 4985707.94,
+    "built_by": "3895f460"
+   }
+  }
+ },
+ "fact": {
+  "rows": 17665,
+  "expected_lines": 17665,
+  "freight_billed": 772575.25,
+  "freight_allocated": 772575.25
+ },
+ "finance_reconciliation": {
+  "q1_monthly": {
+   "groups": 3,
+   "found": 3,
+   "extra": 0,
+   "largest_difference_sar": 0.09
+  },
+  "q2_type_city": {
+   "groups": 13,
+   "found": 13,
+   "extra": 0,
+   "largest_difference_sar": 0.03
+  },
+  "q3_country_at_order": {
+   "groups": 5,
+   "found": 5,
+   "extra": 0,
+   "largest_difference_sar": 0.1
+  },
+  "q4_category_month": {
+   "groups": 18,
+   "found": 18,
+   "extra": 0,
+   "largest_difference_sar": 0.07
+  },
+  "q5_city_after_freight": {
+   "groups": 4,
+   "found": 4,
+   "extra": 0,
+   "largest_difference_sar": 0.04
+  }
+ },
+ "monthly_mart": [
+  {
+   "month": "2026-08",
+   "revenue": 22305917.51,
+   "cost": 16892789.78,
+   "margin": 5413127.73,
+   "margin_pct": 24.27,
+   "freight": 265213.13,
+   "built_by": "2b70e6f6"
+  },
+  {
+   "month": "2026-09",
+   "revenue": 20910742.9,
+   "cost": 16102804.45,
+   "margin": 4807938.45,
+   "margin_pct": 22.99,
+   "freight": 244804.42,
+   "built_by": "2b70e6f6"
+  },
+  {
+   "month": "2026-10",
+   "revenue": 22283875.06,
+   "cost": 17298167.12,
+   "margin": 4985707.94,
+   "margin_pct": 22.37,
+   "freight": 262557.7,
+   "built_by": "3895f460"
+  }
+ ],
+ "iceberg": {
+  "table": "mart.margin_lines",
+  "rows": 17665,
+  "partition_spec": "[\n  1000: order_month: month(3)\n]",
+  "data_files": 3,
+  "snapshots": [
+   5006729576391006364,
+   2748327844080789630
+  ],
+  "second_engine": "polars scan_iceberg (DuckDB's iceberg extension could not be installed)",
+  "margin_by_month_current": [
+   [
+    "2026-08",
+    5413127.73
+   ],
+   [
+    "2026-09",
+    4807938.45
+   ],
+   [
+    "2026-10",
+    4985707.94
+   ]
+  ],
+  "margin_by_month_first_snapshot": [
+   [
+    "2026-08",
+    5413127.73
+   ],
+   [
+    "2026-09",
+    4807938.45
+   ]
+  ]
+ },
+ "governance": {
+  "fields_classified": 20,
+  "personal_fields": [
+   "customers.contact_name",
+   "customers.mobile",
+   "customers.email",
+   "suppliers.contact_name"
+  ],
+  "analyst_tables": [
+   "customers",
+   "margin_lines",
+   "suppliers"
+  ]
+ },
+ "mart_refreshed": true,
+ "total_seconds": 4.25
+}
