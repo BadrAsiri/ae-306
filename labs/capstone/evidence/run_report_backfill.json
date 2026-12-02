@@ -1,11 +1,11 @@
 {
- "run_id": "3895f460",
- "started_at": "2026-12-01T19:14:57+00:00",
+ "run_id": "d1ad4bc8",
+ "started_at": "2026-12-02T17:25:21+00:00",
  "steps": [
   {
    "step": "land_raw",
    "status": "done",
-   "seconds": 0.28
+   "seconds": 0.25
   },
   {
    "step": "ingest_supplier_api",
@@ -15,12 +15,12 @@
   {
    "step": "ingest_supplier_changes",
    "status": "done",
-   "seconds": 0.12
+   "seconds": 0.1
   },
   {
    "step": "contract_gate",
    "status": "done",
-   "seconds": 0.04
+   "seconds": 0.05
   },
   {
    "step": "build_models",
@@ -30,22 +30,22 @@
   {
    "step": "backfill",
    "status": "done",
-   "seconds": 0.34
+   "seconds": 0.4
   },
   {
    "step": "run_tests",
    "status": "done",
-   "seconds": 0.08
+   "seconds": 0.1
   },
   {
    "step": "write_iceberg",
    "status": "done",
-   "seconds": 1.43
+   "seconds": 1.47
   },
   {
    "step": "govern",
    "status": "done",
-   "seconds": 0.3
+   "seconds": 0.24
   }
  ],
  "row_counts": {
@@ -82,7 +82,6 @@
   "api_rerun_adds_nothing": true,
   "suppliers_reconcile_with_source": true,
   "supplier_history_no_overlap": true,
-  "supplier_history_one_current_per_supplier": true,
   "backfill_rebuilt_one_month_only": true,
   "fact_grain_unique": true,
   "fact_one_row_per_confirmed_line": true,
@@ -99,16 +98,12 @@
   "finance_q3_country_at_order": true,
   "finance_q4_category_month": true,
   "finance_q5_city_after_freight": true,
-  "monthly_mart_equals_fact": true,
   "iceberg_rows_equal_fact": true,
   "iceberg_two_engines_agree": true,
   "iceberg_earlier_snapshot_has_no_october": true,
   "register_covers_every_field": true,
-  "register_levels_are_national": true,
-  "register_no_personal_field_public": true,
   "analyst_cannot_read_raw_customers": true,
   "analyst_sees_no_full_mobile": true,
-  "analyst_sees_no_iban": true,
   "analyst_sees_no_full_email": true,
   "analyst_can_still_answer_margin_by_city": true
  },
@@ -233,29 +228,29 @@
   "before": {
    "2026-08": {
     "margin": 5413127.73,
-    "built_by": "2b70e6f6"
+    "built_by": "b6dedc35"
    },
    "2026-09": {
     "margin": 4807938.45,
-    "built_by": "2b70e6f6"
+    "built_by": "b6dedc35"
    },
    "2026-10": {
     "margin": 4985707.94,
-    "built_by": "2b70e6f6"
+    "built_by": "b6dedc35"
    }
   },
   "after": {
    "2026-08": {
     "margin": 5413127.73,
-    "built_by": "2b70e6f6"
+    "built_by": "b6dedc35"
    },
    "2026-09": {
     "margin": 4807938.45,
-    "built_by": "2b70e6f6"
+    "built_by": "b6dedc35"
    },
    "2026-10": {
     "margin": 4985707.94,
-    "built_by": "3895f460"
+    "built_by": "d1ad4bc8"
    }
   }
  },
@@ -305,7 +300,7 @@
    "margin": 5413127.73,
    "margin_pct": 24.27,
    "freight": 265213.13,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   },
   {
    "month": "2026-09",
@@ -314,7 +309,7 @@
    "margin": 4807938.45,
    "margin_pct": 22.99,
    "freight": 244804.42,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   },
   {
    "month": "2026-10",
@@ -323,7 +318,7 @@
    "margin": 4985707.94,
    "margin_pct": 22.37,
    "freight": 262557.7,
-   "built_by": "3895f460"
+   "built_by": "d1ad4bc8"
   }
  ],
  "iceberg": {
@@ -332,8 +327,8 @@
   "partition_spec": "[\n  1000: order_month: month(3)\n]",
   "data_files": 3,
   "snapshots": [
-   5006729576391006364,
-   2748327844080789630
+   1796762320305048924,
+   8831829760155872070
   ],
   "second_engine": "polars scan_iceberg (DuckDB's iceberg extension could not be installed)",
   "margin_by_month_current": [
@@ -371,10 +366,9 @@
   ],
   "analyst_tables": [
    "customers",
-   "margin_lines",
-   "suppliers"
+   "margin_lines"
   ]
  },
  "mart_refreshed": true,
- "total_seconds": 4.25
+ "total_seconds": 4.24
 }

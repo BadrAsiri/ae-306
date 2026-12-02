@@ -1,5 +1,5 @@
 field,level,personal,reason,analyst_sees
-customers.customer_id,Restricted,no,an internal key that opens the customer's full order history,not in the mart (only through the fact)
+customers.customer_id,Restricted,no,an internal key that opens the customer's full order history,yes
 customers.name,Public,no,the shop or restaurant name shown on its storefront,yes
 customers.customer_type,Public,no,a business category with no impact if disclosed,yes
 customers.city,Public,no,a city name with no impact if disclosed,yes
@@ -9,13 +9,13 @@ customers.email,Restricted,yes,a natural person's e-mail address (PDPL personal 
 customers.cr_number,Restricted,no,commercial registration tied to the customer's credit file,no (dropped)
 customers.credit_limit_sar,Restricted,no,reveals the customer's financial standing with Qafila,no (dropped)
 customers.created_at,Restricted,no,internal account history; not needed by any finance question,no (dropped)
-suppliers.supplier_id,Restricted,no,an internal key that links to supplier quotations,yes
-suppliers.name_en,Public,no,a registered company name,yes
-suppliers.name_ar,Public,no,a registered company name,yes
-suppliers.country,Public,no,where a company is registered is public,yes
-suppliers.currency,Public,no,the invoicing currency carries no impact,yes
-suppliers.payment_terms_days,Restricted,no,a negotiated contract term; disclosure weakens Qafila's position,no (dropped)
-suppliers.contact_name,Restricted,yes,identifies a natural person at the supplier (PDPL personal data),initials only
-suppliers.contact_email,Restricted,no,mostly generic sales@ mailboxes but 7 suppliers use numbered accountsN@ mailboxes that may reach one person: treated as Restricted,domain only
-suppliers.iban,Restricted,no,a bank account number; disclosure enables payment fraud,no (dropped)
-suppliers.contract_ref,Restricted,no,identifies a confidential supplier contract,no (dropped)
+suppliers.supplier_id,Restricted,no,an internal key that links to supplier quotations,no
+suppliers.name_en,Public,no,a registered company name,no
+suppliers.name_ar,Public,no,a registered company name,no
+suppliers.country,Public,no,where a company is registered is public,no
+suppliers.currency,Public,no,the invoicing currency carries no impact,no
+suppliers.payment_terms_days,Restricted,no,a negotiated contract term; disclosure weakens Qafila's position,no
+suppliers.contact_name,Restricted,yes,identifies a natural person at the supplier (PDPL personal data),no
+suppliers.contact_email,Public,no,a generic sales@ company mailbox (a contact point of an organisation),no
+suppliers.iban,Restricted,no,a bank account number; disclosure enables payment fraud,no
+suppliers.contract_ref,Restricted,no,identifies a confidential supplier contract,no

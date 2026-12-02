@@ -1,17 +1,16 @@
-# 2026-12-01T22:14:55+03:00  python capstone/pipeline.py --batch broken
-land_raw                 done in 0.22 s
+# 2026-12-02T20:25:19+03:00  python capstone/pipeline.py --batch broken
+land_raw                 done in 0.24 s
     API: 0 new versions, re-run added 0, 2 retries, 1 times throttled
-ingest_supplier_api      done in 1.4 s
+ingest_supplier_api      done in 1.39 s
     feed: 38 events (3 redelivered) -> 52 versions, 19 current, 0 overlaps
 ingest_supplier_changes  done in 0.12 s
     contract on batch_2026-11-01.jsonl: 13 of 15 checks passed, failed: ['cost_present', 'cost_positive_number']
 contract_gate            done in 0.05 s
 contract failed: ['cost_present', 'cost_positive_number'] - the mart is not refreshed
 
-6 of 6 tests passed; report: artifacts/capstone/run_report.json
+5 of 5 tests passed; report: artifacts/capstone/run_report.json
 PASS api_rerun_adds_nothing
 PASS suppliers_reconcile_with_source
 PASS supplier_history_no_overlap
-PASS supplier_history_one_current_per_supplier
 PASS broken_batch_blocked
 PASS mart_unchanged_after_block

@@ -1,16 +1,16 @@
 {
- "run_id": "a7e50f9f",
- "started_at": "2026-12-01T19:14:55+00:00",
+ "run_id": "c4e50629",
+ "started_at": "2026-12-02T17:25:19+00:00",
  "steps": [
   {
    "step": "land_raw",
    "status": "done",
-   "seconds": 0.22
+   "seconds": 0.24
   },
   {
    "step": "ingest_supplier_api",
    "status": "done",
-   "seconds": 1.4
+   "seconds": 1.39
   },
   {
    "step": "ingest_supplier_changes",
@@ -57,7 +57,6 @@
   "api_rerun_adds_nothing": true,
   "suppliers_reconcile_with_source": true,
   "supplier_history_no_overlap": true,
-  "supplier_history_one_current_per_supplier": true,
   "broken_batch_blocked": true,
   "mart_unchanged_after_block": true
  },
@@ -187,30 +186,30 @@
  "mart_before": {
   "2026-08": {
    "margin": 5413127.73,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   },
   "2026-09": {
    "margin": 4807938.45,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   },
   "2026-10": {
    "margin": 4985707.94,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   }
  },
  "mart_after": {
   "2026-08": {
    "margin": 5413127.73,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   },
   "2026-09": {
    "margin": 4807938.45,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   },
   "2026-10": {
    "margin": 4985707.94,
-   "built_by": "2b70e6f6"
+   "built_by": "b6dedc35"
   }
  },
- "total_seconds": 1.88
+ "total_seconds": 1.92
 }

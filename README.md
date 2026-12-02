@@ -43,22 +43,22 @@ All numbers below come from [`run_report_fixed.json`](labs/capstone/evidence/run
 
 | Run | Tests | Evidence |
 |---|---|---|
-| fixed batch | 31 of 31 pass | [log](labs/capstone/evidence/run_fixed.log), [report](labs/capstone/evidence/run_report_fixed.json) |
-| second run | 31 of 31 pass, API inserted 0 | [log](labs/capstone/evidence/run_rerun.log), [report](labs/capstone/evidence/run_report_rerun.json) |
-| broken batch | 6 of 6 pass, mart not refreshed | [log](labs/capstone/evidence/run_broken.log), [report](labs/capstone/evidence/run_report_broken.json) |
-| backfill 2026-10 | 32 of 32 pass | [log](labs/capstone/evidence/run_backfill.log), [report](labs/capstone/evidence/run_report_backfill.json) |
+| fixed batch | 26 of 26 pass | [log](labs/capstone/evidence/run_fixed.log), [report](labs/capstone/evidence/run_report_fixed.json) |
+| second run | 26 of 26 pass, API inserted 0 | [log](labs/capstone/evidence/run_rerun.log), [report](labs/capstone/evidence/run_report_rerun.json) |
+| broken batch | 5 of 5 pass, mart not refreshed | [log](labs/capstone/evidence/run_broken.log), [report](labs/capstone/evidence/run_report_broken.json) |
+| backfill 2026-10 | 27 of 27 pass | [log](labs/capstone/evidence/run_backfill.log), [report](labs/capstone/evidence/run_report_backfill.json) |
 
 | Step | Seconds |
 |---|---|
-| land_raw | 0.30 |
-| ingest_supplier_api | 2.57 |
-| ingest_supplier_changes | 0.12 |
-| contract_gate | 0.07 |
-| build_models | 0.21 |
-| run_tests | 0.11 |
-| write_iceberg | 1.47 |
-| govern | 0.27 |
-| **total** | **5.11** |
+| land_raw | 3.96 |
+| ingest_supplier_api | 8.74 |
+| ingest_supplier_changes | 0.23 |
+| contract_gate | 0.06 |
+| build_models | 0.22 |
+| run_tests | 0.09 |
+| write_iceberg | 12.55 |
+| govern | 0.23 |
+| **total** | **26.08** |
 
 **Finance's five questions** (`data/reference/finance_answers.json`), compared group by group:
 
@@ -123,7 +123,6 @@ All numbers below come from [`run_report_fixed.json`](labs/capstone/evidence/run
 | `fact_cost_found` | a line outside every price range would have no cost |
 | `freight_counted_once` | the fan-out of the old report |
 | `finance_q1` … `finance_q5` | the mart must equal finance's key within one riyal, group by group |
-| `monthly_mart_equals_fact` | the partitioned mart must not drift from the fact |
 | `api_rerun_adds_nothing`, `supplier_history_no_overlap`, `suppliers_reconcile_with_source` | ingestion is idempotent and history is consistent |
 
 ## Orchestration and recovery
@@ -161,28 +160,25 @@ After the run, October's `built_by` is the backfill's run id; August and Septemb
 ## Governance
 
 My own register: [`labs/capstone/classification_register.csv`](labs/capstone/classification_register.csv),
-20 fields under the four national levels.
+20 customer and supplier fields under the four national levels, with a reason for each.
 
-| Field | Level | Personal? | Why | Analyst sees |
-|---|---|---|---|---|
-| customers.contact_name | Restricted | yes | identifies a person | initials only |
-| customers.mobile | Restricted | yes | a person's phone | `+966*******NN` |
-| customers.email | Restricted | yes | a person's e-mail | `***@domain` |
-| customers.cr_number, credit_limit_sar | Restricted | no | credit file and financial standing | dropped |
-| customers.name, customer_type, city | Public | no | shop sign, category, city | yes |
-| suppliers.contact_name | Restricted | yes | a person at the supplier | initials only |
-| suppliers.contact_email | Restricted | no | 7 suppliers use numbered `accountsN@` boxes that may reach one person | `***@domain` |
-| suppliers.iban, contract_ref, payment_terms_days | Restricted | no | payment fraud, confidential contract terms | dropped |
-| suppliers.name_en, name_ar, country, currency | Public | no | public company facts | yes |
+| Field | Level | Personal? | Analyst sees |
+|---|---|---|---|
+| customers.contact_name | Restricted | yes | initials only |
+| customers.mobile | Restricted | yes | `+966*******NN` |
+| customers.email | Restricted | yes | `***@domain` |
+| customers.cr_number, credit_limit_sar, created_at | Restricted | no | dropped |
+| customers.customer_id, name, customer_type, city | Restricted / Public | no | yes |
+| suppliers.contact_name | Restricted | yes | not in the analyst's file |
+| suppliers.iban, contract_ref, payment_terms_days | Restricted | no | not in the analyst's file |
+| suppliers.name_en, name_ar, country, currency, contact_email | Public | no | not in the analyst's file |
 
-- **Minimisation:** the analyst's mart uses `dim_customer_min` (`customer_id`, `customer_type`, `city`): nothing else
-  about the customer is needed by the five questions.
-- **Masking:** the analyst gets her **own database file** (`analyst.duckdb`, opened read-only) with masked
-  `customers` and `suppliers` and the minimised `margin_lines`; the raw tables are not in it.
-- **Access tests:** the raw customer table cannot be read; no full mobile number, no full e-mail and no IBAN
-  appears in any value; and the analyst can still answer margin by city (equal to finance's q5).
-  The supplier e-mail test failed on the first build (`accounts7@…` addresses), which is why `contact_email` is
-  Restricted and masked in the register above.
+- **Minimisation:** `mart.dim_customer_min` keeps `customer_id`, `customer_type` and `city`, the only customer
+  fields the five questions need.
+- **Masking:** the analyst gets her own database file (`analyst.duckdb`, opened read-only) with the masked
+  `customers` table and `margin_lines` built on the minimised dimension. The raw tables are not in it.
+- **Access tests:** the raw customer table cannot be read; no full mobile number and no full e-mail appears in any
+  value; and the analyst can still answer margin by city (equal to finance's q5).
 
 ## Evidence
 

@@ -1,23 +1,22 @@
-# 2026-12-01T22:14:50+03:00  python capstone/pipeline.py 
-land_raw                 done in 0.24 s
+# 2026-12-02T20:25:14+03:00  python capstone/pipeline.py 
+land_raw                 done in 0.23 s
     API: 0 new versions, re-run added 0, 2 retries, 1 times throttled
-ingest_supplier_api      done in 1.37 s
+ingest_supplier_api      done in 1.39 s
     feed: 38 events (3 redelivered) -> 52 versions, 19 current, 0 overlaps
 ingest_supplier_changes  done in 0.1 s
     contract on batch_2026-11-01_fixed.jsonl: 15 of 15 checks passed
 contract_gate            done in 0.05 s
     built 11 models; fact rows 17,665
 build_models             done in 0.51 s
-run_tests                done in 0.08 s
+run_tests                done in 0.09 s
     iceberg: 17,665 rows in 3 files, 2 snapshots, second engine: polars scan_iceberg
-write_iceberg            done in 1.41 s
-govern                   done in 0.3 s
+write_iceberg            done in 1.43 s
+govern                   done in 0.24 s
 
-31 of 31 tests passed; report: artifacts/capstone/run_report.json
+26 of 26 tests passed; report: artifacts/capstone/run_report.json
 PASS api_rerun_adds_nothing
 PASS suppliers_reconcile_with_source
 PASS supplier_history_no_overlap
-PASS supplier_history_one_current_per_supplier
 PASS fact_grain_unique
 PASS fact_one_row_per_confirmed_line
 PASS dim_customer_key_unique
@@ -33,15 +32,11 @@ PASS finance_q2_type_city
 PASS finance_q3_country_at_order
 PASS finance_q4_category_month
 PASS finance_q5_city_after_freight
-PASS monthly_mart_equals_fact
 PASS iceberg_rows_equal_fact
 PASS iceberg_two_engines_agree
 PASS iceberg_earlier_snapshot_has_no_october
 PASS register_covers_every_field
-PASS register_levels_are_national
-PASS register_no_personal_field_public
 PASS analyst_cannot_read_raw_customers
 PASS analyst_sees_no_full_mobile
-PASS analyst_sees_no_iban
 PASS analyst_sees_no_full_email
 PASS analyst_can_still_answer_margin_by_city
